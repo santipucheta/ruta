@@ -3,7 +3,7 @@
    Estrategia: responde al instante desde el caché y, si hay red, actualiza
    la copia en silencio para la próxima vez (stale-while-revalidate). */
 
-const CACHE = 'ruta-v1';
+const CACHE = 'ruta-v2';
 const ASSETS = [
   './',
   './index.html',

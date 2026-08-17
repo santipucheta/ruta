@@ -72,6 +72,23 @@ nav button.on{background:var(--txt);color:#111;}
   background:#0D0D0E;padding:5px 9px;border-radius:8px;border:1px solid var(--line);}
 .badge.hot{color:var(--acc);border-color:#4A2C1B;}
 
+.book{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
+  padding:15px 16px;text-align:left;transition:.12s;}
+.book:active{background:var(--panel2);}
+.book .ic{flex:0 0 auto;width:30px;height:30px;border-radius:9px;background:var(--acc);
+  display:grid;place-items:center;font-size:15px;}
+.book .tx{flex:1;min-width:0;}
+.book .tx b{display:block;font-size:14.5px;font-weight:700;}
+.book .tx i{display:block;font-style:normal;font-size:11.5px;color:var(--dim);margin-top:2px;}
+.book .ar{color:var(--dim);font-size:19px;}
+.steps{counter-reset:s;margin:10px 0 0;padding:0;list-style:none;}
+.steps li{counter-increment:s;position:relative;padding-left:26px;margin-bottom:9px;
+  font-size:12.5px;color:var(--mut);line-height:1.5;}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:17px;height:17px;
+  border-radius:5px;background:var(--panel2);color:var(--acc);font-size:10px;font-weight:800;
+  display:grid;place-items:center;}
+.steps b{color:var(--txt);}
 .note{margin-top:14px;padding:14px 16px;background:var(--panel);border-radius:var(--r);
   border-left:3px solid var(--acc);}
 .note b{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);margin-bottom:5px;}
@@ -148,6 +165,11 @@ tr.tot td,tr.tot th{border-top:1px solid var(--line);padding-top:6px;color:var(-
 <section id="v-hoy">
   <div class="strip" id="strip"></div>
   <div id="list"></div>
+  <button class="book" id="book">
+    <span class="ic">✎</span>
+    <span class="tx"><b>Abrir el cuaderno</b><i id="bookhint">Goodnotes, donde lo dejaste</i></span>
+    <span class="ar">›</span>
+  </button>
   <div class="note">
     <b>La regla de las dos veces</b>
     <p id="rule">Fallar un día es un accidente. Fallar dos seguidos es el hábito nuevo. Nunca dos veces seguidas.</p>
@@ -178,6 +200,27 @@ tr.tot td,tr.tot th{border-top:1px solid var(--line);padding-top:6px;color:var(-
     <div class="bk" id="bkinfo"></div>
   </div>
   <div class="card">
+    <h3>El cuaderno</h3>
+    <p class="hint" style="margin-top:0">Goodnotes no permite que una web abra un documento
+    directamente. La vuelta es un atajo de iOS. Se arma una sola vez:</p>
+    <ol class="steps">
+      <li>Abrí la app <b>Atajos</b> (viene con el iPad).</li>
+      <li>Tocá <b>+</b> arriba a la derecha.</li>
+      <li>Buscá la acción <b>Abrir app</b> y elegí <b>Goodnotes</b>.</li>
+      <li>Ponele de nombre <b>Cuaderno</b> y guardá.</li>
+    </ol>
+    <div class="hrow" style="margin-top:12px">
+      <span class="hint" style="margin:0;width:110px">Nombre del atajo</span>
+      <input id="shname" placeholder="Cuaderno">
+    </div>
+    <p class="hint">Tiene que coincidir exactamente con el nombre que le pusiste, con
+    mayúsculas y acentos. La primera vez, iOS te va a pedir permiso para ejecutarlo.
+    Abre Goodnotes en el último documento que tuviste abierto, no en una página puntual.</p>
+    <p class="hint">Si preferís no usar atajos: en el iPad, deslizá desde abajo para abrir el
+    Dock y arrastrá Goodnotes a un costado. Quedan las dos a la vista en Split View y no
+    necesitás ningún link.</p>
+  </div>
+  <div class="card">
     <h3>Viaje</h3>
     <div class="hrow"><span class="hint" style="margin:0;width:110px">Primer día</span>
       <input type="date" id="start"></div>
@@ -193,7 +236,7 @@ tr.tot td,tr.tot th{border-top:1px solid var(--line);padding-top:6px;color:var(-
 'use strict';
 const KEY='habitos-ruta-v1';
 const DEF={
-  start:'2026-08-19', total:131, backup:null,
+  start:'2026-08-19', total:131, backup:null, shortcut:'Cuaderno',
   habits:[
     {id:'h1',name:'Dormir 7 h'},
     {id:'h2',name:'Agua: 3 litros'},
@@ -318,6 +361,9 @@ function renderHoy(){
   /* mensaje contextual: ¿venís de fallar ayer? */
   const ayer=addDays(sel,-1);
   const rotos=S.habits.filter(h=>!marked(ayer,h.id)&&!marked(sel,h.id));
+  const bh=$('#bookhint');
+  if(bh) bh.textContent = S.shortcut ? 'Atajo «'+S.shortcut+'» › Goodnotes'
+                                     : 'Configuralo en Ajustes';
   $('#rule').textContent = (ayer>=S.start && rotos.length>=Math.ceil(S.habits.length/2))
     ? 'Ayer se cayeron ' + rotos.length + '. Hoy no importa hacerlos todos: importa no fallar dos veces seguidas. Elegí uno y marcalo.'
     : 'Fallar un día es un accidente. Fallar dos seguidos es el hábito nuevo. Nunca dos veces seguidas.';
@@ -356,6 +402,7 @@ function renderSet(){
     L.insertAdjacentHTML('beforeend',
       `<div class="hrow"><input value="${esc(h.name)}" data-h="${h.id}"><button class="x" data-del="${h.id}">×</button></div>`);
   });
+  $('#shname').value=S.shortcut||'';
   $('#start').value=S.start;
   $('#total').value=S.total;
   const b=$('#bkinfo');
@@ -406,6 +453,12 @@ $('#hlist').onclick=e=>{
     if(!Object.keys(S.marks[d]).length) delete S.marks[d]; });
   save(); render();
 };
+$('#book').onclick=()=>{
+  const n=(S.shortcut||'Cuaderno').trim();
+  if(!n) return toast('Falta el nombre del atajo');
+  location.href='shortcuts://run-shortcut?name='+encodeURIComponent(n);
+};
+$('#shname').oninput=e=>{ S.shortcut=e.target.value; save(); renderHoy(); };
 $('#start').onchange=e=>{ S.start=e.target.value||DEF.start; save(); render(); };
 $('#total').onchange=e=>{ S.total=Math.max(1,+e.target.value||131); save(); render(); };
 $('#exp').onclick=()=>{
